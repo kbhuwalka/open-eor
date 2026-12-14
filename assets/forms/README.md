@@ -12,6 +12,12 @@ Both forms are US federal government works and are not subject to copyright.
 
 ## Handling notes
 
+The prepare script downloads the W-4 from the IRS and verifies its SHA-256 digest.
+For offline setup, place the original 2026 PDF at `assets/forms/fw4.pdf` before
+installing. Run `node scripts/setup-w4.mjs` to verify or restore it. If the IRS
+changes the file, review the new fields and update the digest in that script
+when adopting the new edition.
+
 - Both files carry an XFA layer. The filler deletes the `/XFA` key from the AcroForm so
   viewers render the AcroForm widgets we fill instead of the dynamic XFA form.
 - The W-4 has no signature field. The signature and date are drawn at fixed coordinates.

@@ -2,6 +2,7 @@
  * Shared fixtures for service tests: a temp database, a settable clock, the seeded actors, and a
  * driver that finishes ready tasks the way the portals will (sample payloads from the domain).
  */
+import { sampleSsn } from "@/domain/forms/sample-identifiers"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -141,12 +142,12 @@ export function orderInput(patch: Partial<CreateOrderInput> = {}): CreateOrderIn
 
 /** What an employee would enter for each list's sample document (valid, far from expiring). */
 export const SAMPLE_IDENTITY_DETAILS: Record<IdentityListKind, IdentityDocumentDetails> = {
-  list_a: { title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "583920174", expiresOn: "2034-05-15" },
+  list_a: { title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "DEMO0174", expiresOn: "2034-05-15" },
   list_b: { title: "Driver's license", issuingAuthority: "California DMV", number: "D4471920", expiresOn: "2031-01-31" },
   list_c: {
     title: "Social Security Account Number card (unrestricted)",
     issuingAuthority: "Social Security Administration",
-    number: "123-45-6789",
+    number: sampleSsn(),
     expiresOn: null,
   },
 }

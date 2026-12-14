@@ -20,7 +20,7 @@ Normative product and engineering specs live under [`docs/`](./docs/README.md) a
 SQLite file: `data/eor.sqlite` (gitignored). Override the path with `DATABASE_FILE`. Schema is applied on first open; seed runs automatically when `users` is empty. `pnpm db:seed` sets `FORCE_SEED=1` and wipes + reseeds.
 
 ```bash
-pnpm install
+pnpm install  # first install downloads the verified 2026 W-4 from irs.gov
 pnpm db:push    # optional — drizzle-kit push against schema
 pnpm db:seed    # wipe+reseed demo world (sets FORCE_SEED)
 pnpm dev
@@ -83,3 +83,7 @@ Preferred host: [Vercel](https://vercel.com). Ensure `better-sqlite3` native bui
 ## Factory dry-run
 
 Engineers own one Issue end-to-end. After each push they subscribe for Cursor Automation review (formal GitHub approve / request-changes on the head SHA). After an approve on the current head they run `scripts/submit-pr.sh`. Stuck wakes use `scripts/factory-slack.sh` (plus EM) — not user Slack MCP.
+
+### Local demo keys
+
+Set `SESSION_SECRET` and `NORTHWIND_DATA_KEY` to separate random values of at least 32 characters in deployments. Local runs generate missing defaults under `.local-keys/`. Keep that directory private and preserve the data key with your database. When upgrading a demo that used the former shared default, supply the old data key through `NORTHWIND_DATA_KEY` to access existing encrypted records. A new demo can start with a fresh database.

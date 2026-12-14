@@ -152,12 +152,12 @@ Rules:
 
 | Env | Default | Purpose |
 | --- | --- | --- |
-| `SESSION_SECRET` | dev constant (≥32 chars) | iron-session password |
+| `SESSION_SECRET` | per-checkout key (≥32 chars) | iron-session password |
 | `DATABASE_FILE` | `data/eor.sqlite` | SQLite path (tests use a temp file) |
 | `UPLOADS_ROOT` | `data/uploads` | storage root (tests use a temp dir) |
 | `FORCE_SEED` | unset | `1` → wipe and reseed |
 | `BILLING_RUN_SECRET` | unset | bearer secret (≥ 16 chars) for `POST /api/billing/run`; unset disables the route (404) |
-| `NORTHWIND_DATA_KEY` | dev constant | key material (≥ 32 chars) for encrypting sensitive form fields; production MUST set it |
+| `NORTHWIND_DATA_KEY` | per-checkout key | key material (≥ 32 chars) for encrypting sensitive form fields; production MUST set it |
 
 ## 8. Out of scope
 

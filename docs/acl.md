@@ -91,7 +91,7 @@ Invariants derived from the matrix (each MUST have a test):
 - F6. **No byte leakage to client_hr.** Client portal pages MUST NOT render `<a href>`/`<img src>` pointing at `/api/documents/*`. A Playwright assertion checks this (#29).
 - F7. **Session errors are not 500s.** `AuthError("unauthenticated")` → redirect `/pick` for pages, `{ ok:false, code:"unauthenticated" }` for actions. `AuthError("forbidden")` → `403` for route handlers, `{ ok:false, code:"forbidden" }` for actions.
 - F8. **Fail closed.** Unknown `userId` in a valid cookie (e.g. after reseed) is treated as no session.
-- F9. **Seed secret.** `SESSION_SECRET` defaults to a dev constant; production deploys MUST set it (≥ 32 chars). Not a demo blocker.
+- F9. **Seed secret.** `SESSION_SECRET` defaults to a per-checkout key; production deploys MUST set it (≥ 32 chars). Not a demo blocker.
 - F10. **Employee login path.** The picker's employee search and its "Recently started" tiles (and the same search in the in-portal persona switcher) sign in through `pickEmployee(userId)`, which MUST accept only the id of an existing user whose role is `worker`; any other id (staff, client HR, unknown, empty) redirects to `/pick` and writes no session. `searchEmployeesAction` runs before a session exists, like the picker's persona tiles, and returns only id, name, email, company name and person status of `worker` users, at most 100 rows per call.
 
 ## 6. Server Action contract

@@ -1,3 +1,4 @@
+import { sampleDigits, sampleSsn } from "@/domain/forms/sample-identifiers"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -16,7 +17,7 @@ const TODAY = "2026-10-24"
 const passport: IdentityDocumentDetails = {
   title: "U.S. Passport",
   issuingAuthority: "U.S. Department of State",
-  number: "583920174",
+  number: "DEMO0174",
   expiresOn: "2031-05-15",
 }
 
@@ -24,7 +25,7 @@ describe("parseIdentityDocumentDetails", () => {
   it("takes the issuer from a title that implies one", () => {
     const parsed = parseIdentityDocumentDetails(
       "list_a",
-      { title: "U.S. Passport", issuingAuthority: "Somebody else", number: " 583920174 ", expiresOn: "2031-05-15" },
+      { title: "U.S. Passport", issuingAuthority: "Somebody else", number: " DEMO0174 ", expiresOn: "2031-05-15" },
       { today: TODAY },
     )
     expect(parsed).toEqual({ ok: true, details: passport })
@@ -81,14 +82,14 @@ describe("parseIdentityDocumentDetails", () => {
   it("checks a Social Security card number and drops any date", () => {
     const bad = parseIdentityDocumentDetails(
       "list_c",
-      { title: "Social Security Account Number card (unrestricted)", number: "000-12-3456" },
+      { title: "Social Security Account Number card (unrestricted)", number: sampleSsn("000", "12", "3456") },
       { today: TODAY },
     )
     expect(!bad.ok && bad.errors.number).toBe("Enter a valid Social Security number (nine digits).")
 
     const good = parseIdentityDocumentDetails(
       "list_c",
-      { title: "Social Security Account Number card (unrestricted)", number: "123456789", expiresOn: "2030-01-01" },
+      { title: "Social Security Account Number card (unrestricted)", number: sampleDigits, expiresOn: "2030-01-01" },
       { today: TODAY },
     )
     expect(good).toEqual({
@@ -96,7 +97,7 @@ describe("parseIdentityDocumentDetails", () => {
       details: {
         title: "Social Security Account Number card (unrestricted)",
         issuingAuthority: "Social Security Administration",
-        number: "123-45-6789",
+        number: sampleSsn(),
         expiresOn: null,
       },
     })
@@ -110,14 +111,14 @@ describe("parseIdentityDocumentDetails", () => {
 
 describe("maskDocumentNumber", () => {
   it("keeps only the last four characters", () => {
-    expect(maskDocumentNumber("583920174")).toBe("•••• 0174")
-    expect(maskDocumentNumber("123-45-6789")).toBe("•••• 6789")
+    expect(maskDocumentNumber("DEMO0174")).toBe("•••• 0174")
+    expect(maskDocumentNumber(sampleSsn())).toBe("•••• 6789")
     expect(maskDocumentNumber("123")).toBe("••••")
   })
 })
 
 describe("reviewedDocumentNumber", () => {
-  const ssnCard = { title: SSN_CARD_TITLE, number: "123-45-6789" }
+  const ssnCard = { title: SSN_CARD_TITLE, number: sampleSsn() }
   const license = { title: "Driver's license", number: "D4471920" }
 
   it("always masks a Social Security card's number as an SSN, even for the specialist who signs", () => {
@@ -135,7 +136,7 @@ describe("section2Readiness", () => {
   const ssnCard: IdentityDocumentDetails = {
     title: I9_DOCUMENT_TITLES.listC[0],
     issuingAuthority: "Social Security Administration",
-    number: "123-45-6789",
+    number: sampleSsn(),
     expiresOn: null,
   }
   const license: IdentityDocumentDetails = {

@@ -1,3 +1,4 @@
+import { sampleSsn } from "@/domain/forms/sample-identifiers"
 import { US_2026 } from "@/domain/cost-rates"
 import {
   DECLINED_ELECTIONS,
@@ -148,7 +149,7 @@ export function withholding(overrides: Partial<Parameters<typeof computeWithhold
   })
 }
 
-export function payslipInput(stub: PayStubTaxes = withholding(), ssn = "123-45-6789"): PayslipInput {
+export function payslipInput(stub: PayStubTaxes = withholding(), ssn = sampleSsn()): PayslipInput {
   return payslipFromWithholding(stub, {
     employee: { name: "Maria Santos-Rivera", ssn, employeeId: "EMP-0042", roleTitle: "Senior Controls Engineer", workState: stub.workState },
     period: { start: "2026-10-12", end: "2026-10-25", payDate: "2026-10-30" },

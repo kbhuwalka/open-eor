@@ -13,8 +13,9 @@ import Database from "better-sqlite3"
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
 
 import { businessDayOf } from "@/domain/business-time"
+import { localKey } from "@/server/local-key"
 
-const SESSION_SECRET = process.env.SESSION_SECRET ?? "eor-demo-session-secret-not-for-production-32b"
+const SESSION_SECRET = process.env.SESSION_SECRET ?? localKey("session")
 
 export function dbFile(): string {
   const configured = process.env.DATABASE_FILE

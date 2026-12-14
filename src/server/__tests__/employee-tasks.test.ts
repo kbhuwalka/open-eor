@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { sampleAccount, sampleDigits, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -75,17 +77,17 @@ const dialog = (fieldId: string, typedName: string, now: Date) => ({
 const PERSONAL: PersonalDetailsData = {
   legalName: NAME,
   dateOfBirth: "1992-03-14",
-  ssn: "123-45-6789",
-  phone: "(415) 555-0123",
+  ssn: sampleSsn(),
+  phone: samplePhone(23).formatted,
   address: { line1: "12 Pine St", line2: "", city: "Oakland", state: "CA", zip: "94607" },
-  emergencyContact: { name: "Jordan Nguyen", relationship: "Sibling", phone: "(415) 555-0199" },
+  emergencyContact: { name: "Jordan Nguyen", relationship: "Sibling", phone: samplePhone(99).formatted },
 }
 
 const W4: W4Data = {
   firstName: "Casey",
   middleInitial: "",
   lastName: "Nguyen",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   address: "12 Pine St",
   city: "Oakland",
   state: "CA",
@@ -103,8 +105,8 @@ const W4: W4Data = {
 const DEPOSIT: DirectDepositData = {
   bankName: "First Bank",
   accountHolderName: NAME,
-  routingNumber: "021000021",
-  accountNumber: "000123456789",
+  routingNumber: SAMPLE_ROUTING,
+  accountNumber: sampleAccount,
   accountType: "checking",
   allocation: "entire_net_pay",
   fixedAmountCents: 0,
@@ -187,10 +189,10 @@ describe("employee task services: the full journey", () => {
     // Personal details: stored through form_submissions with the sensitive fields encrypted.
     submitPersonalDetails(ctx.deps, ctx.worker, { taskId: ctx.taskId("personal_details"), data: PERSONAL })
     const details = db.select().from(formSubmissions).where(and(eq(formSubmissions.caseId, ctx.caseId), eq(formSubmissions.formType, "personal_details"))).get()!
-    expect(details.dataJson).not.toContain("123-45-6789")
+    expect(details.dataJson).not.toContain(sampleSsn())
     expect(details.dataJson).not.toContain("1992-03-14")
-    expect(JSON.parse(details.dataJson)).toMatchObject({ phone: "415-555-0123", emergencyContact: { name: "Jordan Nguyen" } })
-    expect(decryptFields(details.encryptedJson!)).toEqual({ ssn: "123-45-6789", dateOfBirth: "1992-03-14" })
+    expect(JSON.parse(details.dataJson)).toMatchObject({ phone: samplePhone(23).dashed, emergencyContact: { name: "Jordan Nguyen" } })
+    expect(decryptFields(details.encryptedJson!)).toEqual({ ssn: sampleSsn(), dateOfBirth: "1992-03-14" })
 
     // I-9 Section 1 unblocks the document upload.
     expect(ready()).not.toContain("upload_documents")
@@ -214,9 +216,9 @@ describe("employee task services: the full journey", () => {
     const w4 = await sign(ctx, "w4", "w4", W4)
     const dd = await sign(ctx, "direct_deposit", "direct_deposit", DEPOSIT)
     const deposit = db.select().from(formSubmissions).where(and(eq(formSubmissions.caseId, ctx.caseId), eq(formSubmissions.formType, "direct_deposit"))).get()!
-    expect(deposit.dataJson).not.toContain("000123456789")
+    expect(deposit.dataJson).not.toContain(sampleAccount)
     expect(JSON.parse(deposit.dataJson)).toMatchObject({ last4: "6789", bankName: "First Bank" })
-    expect(decryptFields(deposit.encryptedJson!)).toMatchObject({ accountNumber: "000123456789", routingNumber: "021000021" })
+    expect(decryptFields(deposit.encryptedJson!)).toMatchObject({ accountNumber: sampleAccount, routingNumber: SAMPLE_ROUTING })
     for (const doc of [w4, dd]) {
       const row = db.select().from(generatedDocuments).where(eq(generatedDocuments.id, doc.documentId)).get()!
       expect(JSON.parse(row.metadataJson).sha256).toBe(doc.sha256)
@@ -251,7 +253,7 @@ describe("employee task services: the full journey", () => {
     const ctx = onboarding(db)
     acceptInvitation(ctx.deps, ctx.worker, ctx.taskId("accept_invitation"))
     const taskId = ctx.taskId("personal_details")
-    const attempt = () => submitPersonalDetails(ctx.deps, ctx.worker, { taskId, data: { ...PERSONAL, ssn: "000-00-0000", phone: "123" } })
+    const attempt = () => submitPersonalDetails(ctx.deps, ctx.worker, { taskId, data: { ...PERSONAL, ssn: sampleSsn("000", "00", "0000"), phone: "123" } })
     expect(attempt).toThrow(EmployeeInputError)
     try {
       attempt()
@@ -266,7 +268,7 @@ describe("employee task services: the full journey", () => {
     const ctx = onboarding(db)
     acceptInvitation(ctx.deps, ctx.worker, ctx.taskId("accept_invitation"))
     await expect(
-      previewForm(ctx.deps, ctx.worker, { kind: "direct_deposit", taskId: ctx.taskId("direct_deposit"), data: { ...DEPOSIT, routingNumber: "123456789" } }),
+      previewForm(ctx.deps, ctx.worker, { kind: "direct_deposit", taskId: ctx.taskId("direct_deposit"), data: { ...DEPOSIT, routingNumber: sampleDigits } }),
     ).rejects.toBeInstanceOf(EmployeeInputError)
     await sign(ctx, "direct_deposit", "direct_deposit", { ...DEPOSIT, allocation: "fixed_amount", fixedAmountCents: 5000 })
     const deposit = db.select().from(formSubmissions).where(and(eq(formSubmissions.caseId, ctx.caseId), eq(formSubmissions.formType, "direct_deposit"))).get()!
@@ -406,7 +408,7 @@ describe("employee task services: identity documents", () => {
       fileName: "new-passport.png",
       declaredType: "image/png",
       bytes: PNG,
-      details: { ...SAMPLE_IDENTITY_DETAILS.list_a, number: "601122334" },
+      details: { ...SAMPLE_IDENTITY_DETAILS.list_a, number: "DEMO2334" },
     })
     expect(replacement.status).toBe("uploaded")
     submitDocuments(ctx.deps, ctx.worker, { taskId: fix.id, path: "list_a" })

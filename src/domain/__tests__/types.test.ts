@@ -1,3 +1,4 @@
+import { samplePhone } from "@/domain/forms/sample-identifiers"
 import { describe, expect, it } from "vitest"
 import {
   CASE_EVENT_TYPES,
@@ -87,9 +88,9 @@ describe("JSON parsers", () => {
   })
 
   it("parses valid column JSON", () => {
-    expect(parsePersonalJson('{"legalName":"Jordan Lee","phone":"4155550100"}')).toEqual({
+    expect(parsePersonalJson(JSON.stringify({ legalName: "Jordan Lee", phone: samplePhone(0).digits }))).toEqual({
       legalName: "Jordan Lee",
-      phone: "4155550100",
+      phone: samplePhone(0).digits,
     })
     expect(parseW4Json({ filingStatus: "head_of_household" })).toEqual({
       filingStatus: "head_of_household",

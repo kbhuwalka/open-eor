@@ -87,7 +87,7 @@ export function isValidSsn(value: string): boolean {
   return true
 }
 
-/** `123-45-6789` from any valid SSN spelling; the input unchanged when it is not nine digits. */
+/** `NNN-NN-NNNN` from any valid SSN spelling; the input unchanged when it is not nine digits. */
 export function formatSsn(value: string): string {
   const digits = digitsOnly(value)
   if (digits.length !== 9) return value

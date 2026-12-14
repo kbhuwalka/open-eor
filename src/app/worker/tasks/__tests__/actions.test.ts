@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { sampleAccount, sampleDigits, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -89,8 +91,8 @@ async function signature(taskId: string, typedName = NAME) {
 const PERSONAL: PersonalDetailsData = {
   legalName: NAME,
   dateOfBirth: "1992-03-14",
-  ssn: "123-45-6789",
-  phone: "(415) 555-0123",
+  ssn: sampleSsn(),
+  phone: samplePhone(23).formatted,
   address: { line1: "12 Pine St", line2: "", city: "Oakland", state: "CA", zip: "94607" },
   emergencyContact: { name: "", relationship: "", phone: "" },
 }
@@ -142,9 +144,9 @@ describe("completing tasks through the engine", () => {
 
     expect(await submitPersonalDetailsAction(ctx.taskId("personal_details"), PERSONAL)).toMatchObject({ ok: true })
     const row = db.select().from(formSubmissions).where(and(eq(formSubmissions.caseId, ctx.caseId), eq(formSubmissions.formType, "personal_details"))).get()!
-    expect(row.dataJson).not.toContain("123-45-6789")
+    expect(row.dataJson).not.toContain(sampleSsn())
     expect(row.dataJson).not.toContain("1992-03-14")
-    expect(decryptFields(row.encryptedJson!)).toEqual({ ssn: "123-45-6789", dateOfBirth: "1992-03-14" })
+    expect(decryptFields(row.encryptedJson!)).toEqual({ ssn: sampleSsn(), dateOfBirth: "1992-03-14" })
   }, SLOW)
 
   it("signs the agreement only with the employee's own typed name at the generator's field, and stores the hash", async () => {
@@ -170,12 +172,12 @@ describe("completing tasks through the engine", () => {
 
     const section1 = { ...SAMPLE_SECTION1, firstName: "Casey", middleInitial: "", lastName: "Nguyen" }
     const w4: W4Data = {
-      firstName: "Casey", middleInitial: "", lastName: "Nguyen", ssn: "123-45-6789", address: "12 Pine St", city: "Oakland", state: "CA", zip: "94607",
+      firstName: "Casey", middleInitial: "", lastName: "Nguyen", ssn: sampleSsn(), address: "12 Pine St", city: "Oakland", state: "CA", zip: "94607",
       filingStatus: "single_or_married_separately", multipleJobs: false, qualifyingChildren: 0, otherDependents: 0, otherIncomeCents: 0,
       deductionsCents: 0, extraWithholdingCents: 0, exemptFromWithholding: false,
     }
     const deposit: DirectDepositData = {
-      bankName: "First Bank", accountHolderName: NAME, routingNumber: "021000021", accountNumber: "000123456789",
+      bankName: "First Bank", accountHolderName: NAME, routingNumber: SAMPLE_ROUTING, accountNumber: sampleAccount,
       accountType: "checking", allocation: "entire_net_pay", fixedAmountCents: 0,
     }
 
@@ -195,13 +197,13 @@ describe("completing tasks through the engine", () => {
     const asSplit = { ...deposit, allocation: "fixed_amount" as const, fixedAmountCents: 10_000 }
     const preview = await previewDirectDepositAction(ctx.taskId("direct_deposit"), asSplit)
     expect(preview.ok).toBe(true)
-    expect(await submitDirectDepositAction(ctx.taskId("direct_deposit"), { ...deposit, routingNumber: "123456789" }, await signFor(previewDirectDepositAction as never, "direct_deposit", deposit))).toMatchObject({ ok: false, code: "validation" })
+    expect(await submitDirectDepositAction(ctx.taskId("direct_deposit"), { ...deposit, routingNumber: sampleDigits }, await signFor(previewDirectDepositAction as never, "direct_deposit", deposit))).toMatchObject({ ok: false, code: "validation" })
     expect(await submitDirectDepositAction(ctx.taskId("direct_deposit"), deposit, await signFor(previewDirectDepositAction as never, "direct_deposit", deposit))).toMatchObject({ ok: true })
 
     const stored = db.select().from(formSubmissions).where(and(eq(formSubmissions.caseId, ctx.caseId), eq(formSubmissions.formType, "direct_deposit"))).get()!
-    expect(stored.dataJson).not.toContain("000123456789")
+    expect(stored.dataJson).not.toContain(sampleAccount)
     expect(JSON.parse(stored.dataJson)).toMatchObject({ last4: "6789" })
-    expect(decryptFields(stored.encryptedJson!)).toMatchObject({ accountNumber: "000123456789" })
+    expect(decryptFields(stored.encryptedJson!)).toMatchObject({ accountNumber: sampleAccount })
     expect(ctx.status("w4")).toBe("done")
     expect(ctx.status("direct_deposit")).toBe("done")
   }, SLOW)
@@ -220,7 +222,7 @@ describe("completing tasks through the engine", () => {
     })
 
     const taskId = ctx.taskId("upload_documents")
-    const passport = { title: "U.S. Passport", issuingAuthority: "", number: "583920174", expiresOn: "2034-05-15" }
+    const passport = { title: "U.S. Passport", issuingAuthority: "", number: "DEMO0174", expiresOn: "2034-05-15" }
     const form = (kind: string, file: File, details: Record<string, string> = passport) => {
       const data = new FormData()
       data.set("kind", kind)

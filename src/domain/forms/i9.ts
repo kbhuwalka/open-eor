@@ -40,7 +40,7 @@ export const I9_ATTESTATION_LABELS: Record<I9AttestationStatus, string> = {
 
 export type I9Attestation = {
   status: I9AttestationStatus
-  /** USCIS A-Number (`A123456789`). Required for lawful permanent residents. */
+  /** USCIS A-Number (`ANNNNNNNNN`). Required for lawful permanent residents. */
   uscisNumber: string
   /** Form I-94 admission number. */
   i94Number: string

@@ -1,3 +1,5 @@
+import { sampleAccount, sampleDigits, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -64,7 +66,7 @@ const W4_INITIAL: W4Draft = {
   firstName: "Maria",
   middleInitial: "L",
   lastName: "Santos-Rivera",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   address: "200 Main St",
   city: "Austin",
   state: "TX",
@@ -94,7 +96,7 @@ describe("W4Wizard", () => {
     render(<W4Wizard renderPreview={async () => PDF} onSubmit={() => {}} />)
     const ssn = byId("w4-ssn")
     expect(ssn).toHaveAttribute("type", "password")
-    type("w4-ssn", "666-12-3456")
+    type("w4-ssn", sampleSsn("666", "12", "3456"))
     next()
     expect(screen.getByText("Enter a valid Social Security number (nine digits).")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Show Social Security number" }))
@@ -137,7 +139,7 @@ describe("W4Wizard", () => {
 
     const summary = await screen.findByTestId("review-summary")
     expect(byId("w4-summary-ssn")).toHaveTextContent("***-**-6789")
-    expect(document.body.textContent).not.toContain("123-45-6789")
+    expect(document.body.textContent).not.toContain(sampleSsn())
     expect(summary).toHaveTextContent("Married filing jointly")
     expect(summary).toHaveTextContent("$4,900")
     expect(summary).toHaveTextContent("Texas")
@@ -150,7 +152,7 @@ describe("W4Wizard", () => {
     const { data, signature, fieldValues } = onSubmit.mock.calls[0][0]
     expect(data).toMatchObject({
       firstName: "Maria",
-      ssn: "123-45-6789",
+      ssn: sampleSsn(),
       state: "TX",
       filingStatus: "married_jointly_or_qss",
       qualifyingChildren: 2,
@@ -256,9 +258,9 @@ const I9_INITIAL: I9Section1Draft = {
   state: "TX",
   zip: "78701",
   dateOfBirth: "1990-03-14",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   email: "maria@example.com",
-  phone: "5125550143",
+  phone: samplePhone(43, "512").digits,
   attestation: { status: "citizen" },
 }
 
@@ -288,7 +290,7 @@ describe("I9Section1Wizard", () => {
     expect(screen.getByText("Enter your USCIS A-Number.")).toBeInTheDocument()
     type("i9-uscis-number", "A12")
     expect(screen.getByText(/Enter a valid A-Number/)).toBeInTheDocument()
-    type("i9-uscis-number", "A123456789")
+    type("i9-uscis-number", "A" + sampleDigits)
     expect(screen.queryByText(/Enter a valid A-Number/)).toBeNull()
 
     fireEvent.click(byId("i9-status-authorized_alien"))
@@ -328,8 +330,8 @@ describe("I9Section1Wizard", () => {
     expect(data).toMatchObject({
       lastName: "Santos-Rivera",
       dateOfBirth: "1990-03-14",
-      ssn: "123-45-6789",
-      phone: "(512) 555-0143",
+      ssn: sampleSsn(),
+      phone: samplePhone(43, "512").formatted,
       preparer: null,
       attestation: { status: "citizen", uscisNumber: "", i94Number: "" },
     })
@@ -337,7 +339,7 @@ describe("I9Section1Wizard", () => {
 })
 
 const S2_INITIAL: I9Section2Draft = {
-  listA: [{ title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "123456789", expiresOn: "2031-05-01" }],
+  listA: [{ title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: sampleDigits, expiresOn: "2031-05-01" }],
   firstDayOfEmployment: "2026-11-02",
   employerRepFirstName: "Riley",
   employerRepLastName: "Chen",
@@ -423,8 +425,8 @@ const DD_INITIAL: DirectDepositDraft = {
   bankName: "Chase",
   accountHolderName: "Maria Santos-Rivera",
   accountType: "checking",
-  routingNumber: "021000021",
-  accountNumber: "000123456789",
+  routingNumber: SAMPLE_ROUTING,
+  accountNumber: sampleAccount,
   allocation: "entire_net_pay",
 }
 
@@ -433,11 +435,11 @@ describe("DirectDepositForm", () => {
     render(<DirectDepositForm renderPreview={async () => PDF} onSubmit={() => {}} />)
     next()
     expect(screen.getByText("Enter the bank name.")).toBeInTheDocument()
-    type("dd-routing", "123456789")
+    type("dd-routing", sampleDigits)
     type("dd-account", "12")
     expect(screen.getByText(/This routing number is not valid/)).toBeInTheDocument()
     expect(screen.getByText("An account number has 4 to 17 digits.")).toBeInTheDocument()
-    type("dd-routing", "021000021")
+    type("dd-routing", SAMPLE_ROUTING)
     expect(screen.queryByText(/This routing number is not valid/)).toBeNull()
   })
 
@@ -460,13 +462,13 @@ describe("DirectDepositForm", () => {
     next()
     await screen.findByTestId("review-summary")
     expect(byId("dd-summary-account")).toHaveTextContent("****6789")
-    expect(document.body.textContent).not.toContain("000123456789")
+    expect(document.body.textContent).not.toContain(sampleAccount)
 
     await signAs("Maria Santos-Rivera")
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(onSubmit.mock.calls[0][0].data).toMatchObject({
-      routingNumber: "021000021",
-      accountNumber: "000123456789",
+      routingNumber: SAMPLE_ROUTING,
+      accountNumber: sampleAccount,
       accountType: "checking",
       allocation: "entire_net_pay",
       fixedAmountCents: 0,

@@ -3,8 +3,8 @@
  * HMAC key for the signature record seals. Both keys are derived with HKDF from one master secret.
  *
  * `NORTHWIND_DATA_KEY` is the master secret (any string of 32+ characters; use a random one in
- * production). Without it the code falls back to a fixed development key and warns once outside
- * `development` and `test`, because anything encrypted with the dev key is effectively plaintext.
+ * production). Without it the code falls back to a per-checkout key and warns once outside
+ * `development` and `test`.
  *
  * Plaintext never reaches a log: nothing here prints a value, and errors carry no input.
  */
@@ -12,10 +12,10 @@
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from "node:crypto"
 
 import { maskSsn } from "@/domain/forms"
+import { localKey } from "@/server/local-key"
 
 export { maskSsn }
 
-const DEV_KEY = "northwind-dev-only-data-key-do-not-use-in-production"
 const ENV_NAME = "NORTHWIND_DATA_KEY"
 const VERSION = "v1"
 
@@ -29,7 +29,7 @@ function masterSecret(): string {
     warned = true
     console.warn(`${ENV_NAME} is not set (or shorter than 32 characters); using the development key.`)
   }
-  return DEV_KEY
+  return localKey("data")
 }
 
 const derived = new Map<string, Buffer>()

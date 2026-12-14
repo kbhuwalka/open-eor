@@ -1,3 +1,4 @@
+import { samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
 import type { I9Section1Data } from "@/domain/forms"
 import type { EmploymentAgreementInput } from "@/server/documents"
 
@@ -27,9 +28,9 @@ export const SAMPLE_SECTION1: I9Section1Data = {
   state: "TX",
   zip: "78701",
   dateOfBirth: "1990-03-14",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   email: "maria.santos@example.com",
-  phone: "(512) 555-0143",
+  phone: samplePhone(43, "512").formatted,
   attestation: {
     status: "citizen",
     uscisNumber: "",

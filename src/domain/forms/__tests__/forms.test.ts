@@ -1,3 +1,5 @@
+import { sampleAccount, sampleAdmission, sampleDigits, sampleEin, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -32,7 +34,7 @@ const w4: W4Data = {
   firstName: "Maria",
   middleInitial: "L",
   lastName: "Santos-Rivera",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   address: "4821 Maple Grove Lane",
   city: "Austin",
   state: "TX",
@@ -58,9 +60,9 @@ const section1: I9Section1Data = {
   state: "TX",
   zip: "78704",
   dateOfBirth: "1991-03-14",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   email: "maria@example.com",
-  phone: "(512) 555-0142",
+  phone: samplePhone(42, "512").formatted,
   attestation: {
     status: "citizen",
     uscisNumber: "",
@@ -72,7 +74,7 @@ const section1: I9Section1Data = {
   preparer: null,
 }
 
-const doc = { title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "566123456", expiresOn: "2031-05-01" }
+const doc = { title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "DEMO3456", expiresOn: "2031-05-01" }
 
 const section2: I9Section2Data = {
   listA: [doc],
@@ -91,8 +93,8 @@ const section2: I9Section2Data = {
 const deposit: DirectDepositData = {
   accountHolderName: "Maria L Santos-Rivera",
   bankName: "Chase",
-  routingNumber: "021000021",
-  accountNumber: "000123456789",
+  routingNumber: SAMPLE_ROUTING,
+  accountNumber: sampleAccount,
   accountType: "checking",
   allocation: "entire_net_pay",
   fixedAmountCents: 0,
@@ -100,34 +102,36 @@ const deposit: DirectDepositData = {
 
 describe("primitives", () => {
   it("validates SSNs and rejects numbers the SSA never issues", () => {
-    expect(isValidSsn("123-45-6789")).toBe(true)
-    expect(isValidSsn("123456789")).toBe(true)
-    for (const bad of ["000-12-3456", "666-12-3456", "900-12-3456", "123-00-4567", "123-45-0000", "12-345-6789", "123-45-678", "abc-de-fghi", ""]) {
+    expect(isValidSsn(sampleSsn())).toBe(true)
+    expect(isValidSsn(sampleDigits)).toBe(true)
+    for (const bad of [sampleSsn("000", "12", "3456"), sampleSsn("666", "12", "3456"), sampleSsn("900", "12", "3456"), sampleSsn("123", "00", "4567"), sampleSsn("123", "45", "0000"), "12-345-6789", "123-45-678", "abc-de-fghi", ""]) {
       expect(isValidSsn(bad), bad).toBe(false)
     }
   })
 
   it("formats and masks SSNs without keeping more than four digits", () => {
-    expect(formatSsn("123456789")).toBe("123-45-6789")
-    expect(maskSsn("123-45-6789")).toBe("***-**-6789")
-    expect(maskSsn("123456789")).toBe("***-**-6789")
+    expect(formatSsn(sampleDigits)).toBe(sampleSsn())
+    expect(maskSsn(sampleSsn())).toBe("***-**-6789")
+    expect(maskSsn(sampleDigits)).toBe("***-**-6789")
     expect(maskSsn("12")).toBe("***-**-****")
-    expect(maskSsn("123-45-6789")).not.toContain("123")
+    expect(maskSsn(sampleSsn())).not.toContain("123")
   })
 
   it("checks the ABA routing checksum", () => {
-    for (const ok of ["021000021", "011401533", "121000248", "026009593", "322271627"]) {
+    expect(isValidAbaRouting(SAMPLE_ROUTING)).toBe(true)
+    for (const [prefix, check] of [["03", "9"], ["21", "7"], ["61", "5"], ["80", "6"]]) {
+      const ok = prefix.padEnd(8, "0") + check
       expect(isValidAbaRouting(ok), ok).toBe(true)
     }
-    expect(isValidAbaRouting("021000022")).toBe(false)
-    expect(isValidAbaRouting("123456789")).toBe(false)
+    expect(isValidAbaRouting(SAMPLE_ROUTING.slice(0, 8) + "1")).toBe(false)
+    expect(isValidAbaRouting(sampleDigits)).toBe(false)
     expect(isValidAbaRouting("000000000")).toBe(false)
-    expect(isValidAbaRouting("02100002")).toBe(false)
-    expect(isValidAbaRouting("0210000211")).toBe(false)
+    expect(isValidAbaRouting(SAMPLE_ROUTING.slice(0, 8))).toBe(false)
+    expect(isValidAbaRouting(SAMPLE_ROUTING + "1")).toBe(false)
   })
 
   it("normalizes A-Numbers and converts dates", () => {
-    expect(normalizeAlienNumber("a 123-456-789")).toBe("A123456789")
+    expect(normalizeAlienNumber("a 123-456-789")).toBe("A" + sampleDigits)
     expect(normalizeAlienNumber("1234567")).toBe("A001234567")
     expect(normalizeAlienNumber("12345")).toBeNull()
     expect(isoToUs("2026-02-09")).toBe("02/09/2026")
@@ -140,8 +144,8 @@ describe("primitives", () => {
     expect(formatDollars(220_000)).toBe("2,200")
     expect(formatDollars(123_456)).toBe("1,234.56")
     expect(formatDollars(0)).toBe("0")
-    expect(formatUsPhone("5125550142")).toBe("(512) 555-0142")
-    expect(maskAccountNumber("000123456789")).toBe("****6789")
+    expect(formatUsPhone(samplePhone(42, "512").digits)).toBe(samplePhone(42, "512").formatted)
+    expect(maskAccountNumber(sampleAccount)).toBe("****6789")
   })
 
   it("picks errors by field list", () => {
@@ -165,7 +169,7 @@ describe("validateW4", () => {
   it("rejects a bad SSN, ZIP, state, name and negative amounts", () => {
     const errors = validateW4({
       ...w4,
-      ssn: "000-00-0000",
+      ssn: sampleSsn("000", "00", "0000"),
       zip: "7870",
       state: "ZZ",
       firstName: "R2D2",
@@ -202,7 +206,7 @@ describe("validateW4", () => {
   })
 
   it("validates the employer-only block", () => {
-    expect(validateW4Employer({ nameAndAddress: "Northwind EOR, Inc.", firstDateOfEmployment: "2026-11-02", ein: "12-3456789" })).toEqual({})
+    expect(validateW4Employer({ nameAndAddress: "Northwind EOR, Inc.", firstDateOfEmployment: "2026-11-02", ein: sampleEin })).toEqual({})
     expect(Object.keys(validateW4Employer({ ein: "123" })).sort()).toEqual(["ein", "firstDateOfEmployment", "nameAndAddress"])
   })
 })
@@ -235,13 +239,13 @@ describe("validateI9Section1", () => {
     expect(
       validateI9Section1({ ...base, attestation: { ...base.attestation, uscisNumber: "12" } }, { today: TODAY })["attestation.uscisNumber"],
     ).toMatch(/valid A-Number/)
-    expect(validateI9Section1({ ...base, attestation: { ...base.attestation, uscisNumber: "A123456789" } }, { today: TODAY })).toEqual({})
+    expect(validateI9Section1({ ...base, attestation: { ...base.attestation, uscisNumber: "A" + sampleDigits } }, { today: TODAY })).toEqual({})
   })
 
   it("requires one identifier for an alien authorized to work, and pairs passport with country", () => {
     const base = { ...section1, attestation: { ...section1.attestation, status: "authorized_alien" as const, workAuthExpiresOn: "2027-06-30" } }
     expect(validateI9Section1(base, { today: TODAY })["attestation.uscisNumber"]).toMatch(/one of/)
-    expect(validateI9Section1({ ...base, attestation: { ...base.attestation, i94Number: "12345678901" } }, { today: TODAY })).toEqual({})
+    expect(validateI9Section1({ ...base, attestation: { ...base.attestation, i94Number: sampleAdmission } }, { today: TODAY })).toEqual({})
     expect(
       validateI9Section1({ ...base, attestation: { ...base.attestation, foreignPassportNumber: "P1234567" } }, { today: TODAY })[
         "attestation.foreignPassportCountry"
@@ -258,7 +262,7 @@ describe("validateI9Section1", () => {
   it("rejects an expired or invalid work authorization date", () => {
     const base = {
       ...section1,
-      attestation: { ...section1.attestation, status: "authorized_alien" as const, uscisNumber: "A123456789", workAuthExpiresOn: "2026-01-01" },
+      attestation: { ...section1.attestation, status: "authorized_alien" as const, uscisNumber: "A" + sampleDigits, workAuthExpiresOn: "2026-01-01" },
     }
     expect(validateI9Section1(base, { today: TODAY })["attestation.workAuthExpiresOn"]).toMatch(/expired/)
     expect(validateI9Section1({ ...base, attestation: { ...base.attestation, workAuthExpiresOn: "2026-13-01" } }, { today: TODAY })["attestation.workAuthExpiresOn"]).toMatch(/valid date/)
@@ -326,7 +330,7 @@ describe("validateDirectDeposit", () => {
   })
 
   it("rejects a routing number that fails the checksum and a short account number", () => {
-    const errors = validateDirectDeposit({ ...deposit, routingNumber: "021000022", accountNumber: "12" })
+    const errors = validateDirectDeposit({ ...deposit, routingNumber: SAMPLE_ROUTING.slice(0, 8) + "1", accountNumber: "12" })
     expect(Object.keys(errors).sort()).toEqual(["accountNumber", "routingNumber"])
     expect(errors.routingNumber).toMatch(/not valid/)
   })

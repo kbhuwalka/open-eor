@@ -55,3 +55,9 @@ next-env.d.ts
 /data/uploads/**
 !/data/uploads/seed/
 !/data/uploads/seed/**
+
+# Verified IRS form downloaded during setup
+/assets/forms/fw4.pdf
+
+# Per-checkout development credentials
+/.local-keys/

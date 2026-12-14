@@ -1,3 +1,4 @@
+import { samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -63,7 +64,7 @@ const PREFILL = {
   middleInitial: "",
   lastName: "Nguyen",
   email: "casey@example.com",
-  phone: "415-555-0100",
+  phone: samplePhone(0).dashed,
   address: { line1: "12 Pine St", line2: "", city: "Oakland", state: "CA", zip: "94607" },
 }
 
@@ -237,10 +238,10 @@ describe("PersonalDetailsScreen", () => {
     render(<PersonalDetailsScreen data={{ ...data, prefill: PREFILL }} />)
     const user = userEvent.setup()
     await user.type(screen.getByTestId("pd-dob"), "04/12/1990")
-    await user.type(screen.getByTestId("pd-ssn"), "123-45-6789")
+    await user.type(screen.getByTestId("pd-ssn"), sampleSsn())
     await user.type(screen.getByTestId("pd-ec-name"), "Jo Nguyen")
     await user.type(screen.getByTestId("pd-ec-relationship"), "Sister")
-    await user.type(screen.getByTestId("pd-ec-phone"), "4155550111")
+    await user.type(screen.getByTestId("pd-ec-phone"), samplePhone(11).digits)
     await user.click(screen.getByTestId("pd-submit"))
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(OUTCOME.nextHref))
@@ -250,9 +251,9 @@ describe("PersonalDetailsScreen", () => {
     expect(payload).toMatchObject({
       legalName: "Casey Nguyen",
       dateOfBirth: "1990-04-12",
-      ssn: "123-45-6789",
+      ssn: sampleSsn(),
       address: { line1: "12 Pine St", city: "Oakland", state: "CA", zip: "94607" },
-      emergencyContact: { name: "Jo Nguyen", relationship: "Sister", phone: "4155550111" },
+      emergencyContact: { name: "Jo Nguyen", relationship: "Sister", phone: samplePhone(11).digits },
     })
   })
 
@@ -261,7 +262,7 @@ describe("PersonalDetailsScreen", () => {
     render(<PersonalDetailsScreen data={{ ...data, prefill: PREFILL }} />)
     const user = userEvent.setup()
     await user.type(screen.getByTestId("pd-dob"), "04/12/1990")
-    await user.type(screen.getByTestId("pd-ssn"), "123-45-6789")
+    await user.type(screen.getByTestId("pd-ssn"), sampleSsn())
     await user.click(screen.getByTestId("pd-submit"))
 
     const summary = await screen.findByTestId("form-error")
@@ -301,7 +302,7 @@ describe("UploadDocumentsScreen", () => {
   async function describePassport() {
     await choose("list_a", "U.S. Passport")
     const slot = within(screen.getByTestId("slot-list_a"))
-    await userEvent.type(slot.getByLabelText("Document number *"), "583920174")
+    await userEvent.type(slot.getByLabelText("Document number *"), "DEMO0174")
     await userEvent.type(slot.getByLabelText("Expiration date *"), "05152031")
   }
 
@@ -320,7 +321,7 @@ describe("UploadDocumentsScreen", () => {
       kind: "list_a",
       title: "U.S. Passport",
       issuingAuthority: "U.S. Department of State",
-      number: "583920174",
+      number: "DEMO0174",
       expiresOn: "2031-05-15",
     })
     expect(screen.getByTestId("upload-details")).toHaveTextContent("U.S. Passport · •••• 0174 · expires May 15, 2031")
@@ -413,7 +414,7 @@ describe("UploadDocumentsScreen", () => {
     expect(slot.getByTestId("doc-title-list_a")).toHaveTextContent("U.S. Passport")
     expect(slot.getByLabelText("Expiration date *")).toHaveValue("05/15/2031")
     expect(slot.getByLabelText("Document number *")).toHaveValue("")
-    await userEvent.type(slot.getByLabelText("Document number *"), "601122334")
+    await userEvent.type(slot.getByLabelText("Document number *"), "DEMO2334")
     await userEvent.upload(screen.getByTestId("file-list_a"), file("passport-2.pdf", "application/pdf"))
     await waitFor(() => expect(screen.getByTestId("upload-name")).toHaveTextContent("passport-2.pdf"))
     expect(screen.getByTestId("upload-status")).toHaveAttribute("data-status", "uploaded")

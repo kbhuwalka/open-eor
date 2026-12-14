@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { sampleDigits, sampleSsn } from "@/domain/forms/sample-identifiers"
 import { PDFDocument } from "pdf-lib"
 import { describe, expect, it } from "vitest"
 
@@ -82,8 +83,8 @@ describe("generatePayslipPdf", () => {
 
   describe("SSN masking", () => {
     it.each([
-      ["a formatted SSN", "123-45-6789"],
-      ["plain digits", "123456789"],
+      ["a formatted SSN", sampleSsn()],
+      ["plain digits", sampleDigits],
       ["an already masked SSN", "***-**-6789"],
       ["only the last four digits", "6789"],
     ])("prints only the last four digits from %s", async (_name, ssn) => {
@@ -93,7 +94,7 @@ describe("generatePayslipPdf", () => {
       expect(text).not.toMatch(/123-?45/)
       expect(text).not.toContain("12345")
       expect(text).not.toContain("45-6789")
-      expect(Buffer.from(pdf).includes("123456789")).toBe(false)
+      expect(Buffer.from(pdf).includes(sampleDigits)).toBe(false)
     })
 
     it("says so when no SSN is on file", async () => {

@@ -81,7 +81,7 @@ const DOCUMENT_NUMBER = /^[A-Za-z0-9][A-Za-z0-9 -]*$/
 
 /**
  * Validates an employee's entry for one upload and normalises it: the issuer comes from the title
- * when the title implies one, an SSN prints as `123-45-6789`, and a date on a document that never
+ * when the title implies one, an SSN prints as `NNN-NN-NNNN`, and a date on a document that never
  * expires is dropped. Errors are keyed `title`, `issuingAuthority`, `number`, `expiresOn`.
  */
 export function parseIdentityDocumentDetails(

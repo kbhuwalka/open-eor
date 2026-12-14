@@ -45,7 +45,7 @@ export const STATE_CLAUSES: Readonly<Record<string, readonly StateClause[]>> = {
   IL: [
     {
       title: "Inventions excluded by the Illinois Employee Patent Act",
-      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities, trade secrets or confidential information, except for an invention that relates to their business or actual or demonstrably anticipated research or development, or that results from work performed by Employee for them (765 ILCS 1060/2).",
+      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities, trade secrets or information subject to a duty of nondisclosure, except for an invention that relates to their business or actual or demonstrably anticipated research or development, or that results from work performed by Employee for them (765 ILCS 1060/2).",
     },
     {
       title: "Paid leave",

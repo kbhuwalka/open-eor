@@ -100,7 +100,7 @@ export const PERSONAL_DETAILS_SECTIONS = [
   },
 ] as const
 
-/** `415-555-0100`: the stored form of a US number (the task handler accepts digits and dashes, not parentheses). */
+/** `NNN-NNN-NNNN`: the stored form of a US number (the task handler accepts digits and dashes, not parentheses). */
 export function storedPhone(value: string): string {
   let digits = digitsOnly(value)
   if (digits.length === 11 && digits.startsWith("1")) digits = digits.slice(1)

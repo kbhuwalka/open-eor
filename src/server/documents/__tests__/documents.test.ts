@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { sampleAccount, sampleAdmission, sampleDigits, sampleEin, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import { PDFDocument, PDFHexString, PDFName, PDFDict } from "pdf-lib"
 import { describe, expect, it } from "vitest"
 
@@ -45,7 +47,7 @@ const w4: W4Data = {
   firstName: "Maria",
   middleInitial: "L",
   lastName: "Santos-Rivera",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   address: "4821 Maple Grove Lane",
   city: "Austin",
   state: "TX",
@@ -71,12 +73,12 @@ const section1: I9Section1Data = {
   state: "TX",
   zip: "78704",
   dateOfBirth: "1991-03-14",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   email: "maria@example.com",
-  phone: "5125550142",
+  phone: samplePhone(42, "512").digits,
   attestation: {
     status: "lawful_permanent_resident",
-    uscisNumber: "123456789",
+    uscisNumber: sampleDigits,
     i94Number: "",
     foreignPassportNumber: "",
     foreignPassportCountry: "",
@@ -102,8 +104,8 @@ const section2: I9Section2Data = {
 const deposit: DirectDepositData = {
   accountHolderName: "Maria L Santos-Rivera",
   bankName: "Chase",
-  routingNumber: "021000021",
-  accountNumber: "000123456789",
+  routingNumber: SAMPLE_ROUTING,
+  accountNumber: sampleAccount,
   accountType: "checking",
   allocation: "fixed_amount",
   fixedAmountCents: 50_000,
@@ -130,17 +132,17 @@ async function open(bytes: Uint8Array) {
 
 describe("secrets", () => {
   it("round-trips and never repeats a ciphertext", () => {
-    const a = encryptSecret("123-45-6789")
-    const b = encryptSecret("123-45-6789")
+    const a = encryptSecret(sampleSsn())
+    const b = encryptSecret(sampleSsn())
     expect(a).not.toBe(b)
     expect(a).not.toContain("6789")
-    expect(decryptSecret(a)).toBe("123-45-6789")
+    expect(decryptSecret(a)).toBe(sampleSsn())
     expect(maskEncryptedSsn(b)).toBe("***-**-6789")
   })
 
   it("rejects tampering and the wrong context", () => {
-    const token = encryptSecret("123-45-6789", "person-1")
-    expect(decryptSecret(token, "person-1")).toBe("123-45-6789")
+    const token = encryptSecret(sampleSsn(), "person-1")
+    expect(decryptSecret(token, "person-1")).toBe(sampleSsn())
     expect(() => decryptSecret(token, "person-2")).toThrow(SecretError)
     expect(() => decryptSecret(token)).toThrow(SecretError)
     const parts = token.split(".")
@@ -170,7 +172,7 @@ describe("fillW4", () => {
   it("writes every step into the official AcroForm fields", async () => {
     const pdf = await fillW4(w4, {
       now: NOW,
-      employer: { nameAndAddress: "Northwind EOR, Inc.", firstDateOfEmployment: "2026-11-02", ein: "841234567" },
+      employer: { nameAndAddress: "Northwind EOR, Inc.", firstDateOfEmployment: "2026-11-02", ein: sampleEin },
     })
     const doc = await open(pdf)
     const form = doc.getForm()
@@ -180,7 +182,7 @@ describe("fillW4", () => {
     expect(text("Step1a[0].f1_01[0]")).toBe("Maria L")
     expect(text("Step1a[0].f1_02[0]")).toBe("Santos-Rivera")
     expect(text("Step1a[0].f1_04[0]")).toBe("Austin, TX 78704")
-    expect(text("f1_05[0]")).toBe("123-45-6789")
+    expect(text("f1_05[0]")).toBe(sampleSsn())
     expect(form.getCheckBox(`${P1}c1_1[0]`).isChecked()).toBe(false)
     expect(form.getCheckBox(`${P1}c1_1[1]`).isChecked()).toBe(true)
     expect(form.getCheckBox(`${P1}c1_2[0]`).isChecked()).toBe(true)
@@ -192,15 +194,15 @@ describe("fillW4", () => {
     expect(text("f1_11[0]")).toBe("50.50")
     expect(form.getCheckBox(`${P1}c1_3[0]`).isChecked()).toBe(false)
     expect(text("f1_13[0]")).toBe("11/02/2026")
-    expect(text("f1_14[0]")).toBe("84-1234567")
+    expect(text("f1_14[0]")).toBe(`${sampleEin.slice(0, 2)}-${sampleEin.slice(2)}`)
     expect(form.getFields().every((f) => f.isReadOnly())).toBe(true)
   })
 
   it("refuses invalid data with field-level errors and no values", async () => {
-    const error = await fillW4({ ...w4, ssn: "000-00-0000" }).catch((e: unknown) => e)
+    const error = await fillW4({ ...w4, ssn: sampleSsn("000", "00", "0000") }).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(DocumentInputError)
     expect((error as DocumentInputError).errors).toHaveProperty("ssn")
-    expect((error as DocumentInputError).message).not.toContain("000-00-0000")
+    expect((error as DocumentInputError).message).not.toContain(sampleSsn("000", "00", "0000"))
   })
 
   it("is deterministic for the same input and clock", async () => {
@@ -218,12 +220,12 @@ describe("fillI9Section1 and fillI9Section2", () => {
     const text = (n: string) => form.getTextField(n).getText()
     expect(text("Last Name (Family Name)")).toBe("Santos-Rivera")
     expect(text("Date of Birth mmddyyyy")).toBe("03/14/1991")
-    expect(text("US Social Security Number")).toBe("123456789")
-    expect(text("Telephone Number")).toBe("(512) 555-0142")
+    expect(text("US Social Security Number")).toBe(sampleDigits)
+    expect(text("Telephone Number")).toBe(samplePhone(42, "512").formatted)
     expect(form.getDropdown("State").getSelected()).toEqual(["TX"])
     expect(form.getCheckBox("CB_1").isChecked()).toBe(false)
     expect(form.getCheckBox("CB_3").isChecked()).toBe(true)
-    expect(text("3 A lawful permanent resident Enter USCIS or ANumber")).toBe("A123456789")
+    expect(text("3 A lawful permanent resident Enter USCIS or ANumber")).toBe("A" + sampleDigits)
     expect(text("Preparer or Translator Last Name (Family Name) 0")).toBe("Nguyen")
     expect(form.getDropdown("Preparer State 0").getSelected()).toEqual(["TX"])
     expect(text("Last Name Family Name from Section 1")).toBe("Santos-Rivera")
@@ -238,7 +240,7 @@ describe("fillI9Section1 and fillI9Section2", () => {
         attestation: {
           status: "authorized_alien",
           uscisNumber: "",
-          i94Number: "12345678901",
+          i94Number: sampleAdmission,
           foreignPassportNumber: "P1234567",
           foreignPassportCountry: "India",
           workAuthExpiresOn: "2027-06-30",
@@ -250,7 +252,7 @@ describe("fillI9Section1 and fillI9Section2", () => {
     expect(form.getTextField("Preparer or Translator Last Name (Family Name) 0").getText() ?? "").toBe("")
     expect(form.getCheckBox("CB_4").isChecked()).toBe(true)
     expect(form.getTextField("Exp Date mmddyyyy").getText()).toBe("06/30/2027")
-    expect(form.getTextField("Form I94 Admission Number").getText()).toBe("12345678901")
+    expect(form.getTextField("Form I94 Admission Number").getText()).toBe(sampleAdmission)
     expect(form.getTextField("Foreign Passport Number and Country of IssuanceRow1").getText()).toBe("P1234567, India")
   })
 
@@ -432,7 +434,7 @@ describe("direct deposit authorization", () => {
 
   it("rejects a bad routing number", async () => {
     await expect(
-      buildDirectDepositAuthorization({ ...deposit, routingNumber: "021000022" }, { employee: { fullName: "Maria" } }),
+      buildDirectDepositAuthorization({ ...deposit, routingNumber: SAMPLE_ROUTING.slice(0, 8) + "1" }, { employee: { fullName: "Maria" } }),
     ).rejects.toBeInstanceOf(DocumentInputError)
   })
 })

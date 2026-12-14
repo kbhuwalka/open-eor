@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { sampleDigits, sampleSsn } from "@/domain/forms/sample-identifiers"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -345,13 +346,13 @@ describe("verify_i9_section2", () => {
 
     const drawer = JSON.stringify(loadDrawerTask(db, specialist, taskId, ctx.clock.now))
     expect(drawer).toContain("***-**-6789")
-    expect(drawer).not.toContain("123-45-6789")
-    expect(drawer).not.toContain("123456789")
+    expect(drawer).not.toContain(sampleSsn())
+    expect(drawer).not.toContain(sampleDigits)
 
     const prepared = await prepareSection2(ctx.deps, specialist, { taskId })
     const filled = (await PDFDocument.load(prepared.pdf)).getForm()
     expect(filled.getTextField("List C Document Title 1").getText()).toBe("Social Security Account Number card (unrestricted)")
-    expect(filled.getTextField("List C Document Number 1").getText()).toBe("123-45-6789")
+    expect(filled.getTextField("List C Document Number 1").getText()).toBe(sampleSsn())
     const field = prepared.fields.find((candidate) => candidate.kind === "signature")!
     const accepted = await acceptSection2(ctx.deps, specialist, { taskId, ...dialog(field.id, "Sam Ortiz", ctx.clock.now) })
     expect(tasksForCase(db, ctx.caseId).find((task) => task.id === taskId)!.status).toBe("done")
@@ -365,7 +366,7 @@ describe("verify_i9_section2", () => {
       issuingAuthority: "California DMV + Social Security Administration",
       expiresOn: "2031-01-31",
     })
-    expect(decryptFields(form.encryptedJson!)).toMatchObject({ documentNumber: "D4471920; 123-45-6789" })
+    expect(decryptFields(form.encryptedJson!)).toMatchObject({ documentNumber: `D4471920; ${sampleSsn()}` })
   })
 })
 

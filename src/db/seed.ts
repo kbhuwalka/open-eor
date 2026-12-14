@@ -12,6 +12,7 @@
  *
  * `seedIfEmpty` no-ops when users exist unless `force` is set (`pnpm db:seed`).
  */
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import { count, eq } from "drizzle-orm"
 
 import type { SessionUser } from "@/auth"
@@ -363,7 +364,7 @@ function seedWorld(db: SeedExecutor, agreements: "signed" | "draft"): void {
         bankName: company.method.bankName,
         last4: company.method.last4,
         encryptedAccountNumber: encryptFields({
-          routingNumber: `02100${index}021`,
+          routingNumber: SAMPLE_ROUTING,
           accountNumber: `${7_700_000_000 + index * 1_111_111}${company.method.last4}`,
         }),
         isDefault: true,

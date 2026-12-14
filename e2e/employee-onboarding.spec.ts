@@ -1,3 +1,5 @@
+import { sampleAccount, sampleDigits, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import { createHash } from "node:crypto"
 import path from "node:path"
 
@@ -172,8 +174,8 @@ test.describe("employee onboarding", () => {
     await shot(page, "journey-3-details-errors")
     await fill(page, "pd-name", name)
     await fill(page, "pd-dob", "04/12/1991")
-    await fill(page, "pd-ssn", "123-45-6789")
-    await fill(page, "pd-phone", "(415) 555-0123")
+    await fill(page, "pd-ssn", sampleSsn())
+    await fill(page, "pd-phone", samplePhone(23).formatted)
     await fill(page, "pd-line1", "100 Market Street")
     await fill(page, "pd-city", "San Francisco")
     if (!(await page.getByTestId("pd-state").innerText()).match(/[A-Z]{2}|California/)) await pickState(page, "pd-state", "California")
@@ -186,8 +188,8 @@ test.describe("employee onboarding", () => {
       data_json: string
       encrypted_json: string
     }
-    expect(saved.data_json).not.toContain("123-45-6789")
-    expect(saved.data_json).not.toContain("123456789")
+    expect(saved.data_json).not.toContain(sampleSsn())
+    expect(saved.data_json).not.toContain(sampleDigits)
     expect(saved.encrypted_json).not.toContain("6789")
 
     // 4. I-9 Section 1
@@ -196,7 +198,7 @@ test.describe("employee onboarding", () => {
     await page.getByTestId("wizard-continue").click()
     await expect(page.getByRole("alert").first()).toBeVisible()
     await fill(page, "i9-dob", "04/12/1991")
-    await fill(page, "i9-ssn", "123-45-6789")
+    await fill(page, "i9-ssn", sampleSsn())
     await fill(page, "i9-address", "100 Market Street")
     await fill(page, "i9-city", "San Francisco")
     if (!(await page.getByTestId("i9-state").innerText()).match(/[A-Z]{2}|California/)) await pickState(page, "i9-state", "California")
@@ -225,7 +227,7 @@ test.describe("employee onboarding", () => {
     await expect(page.getByTestId("upload-list_b")).toContainText("license.png")
     await expect(page.getByTestId("upload-list_b")).toContainText("•••• 1920")
     await expect(page.getByTestId("upload-list_b")).not.toContainText("D4471920")
-    await describeDocument(page, "list_c", { title: "Social Security Account Number card (unrestricted)", number: "123456789" })
+    await describeDocument(page, "list_c", { title: "Social Security Account Number card (unrestricted)", number: sampleDigits })
     await expect(page.getByTestId("doc-expiry-list_c")).toHaveCount(0)
     await page.getByTestId("file-list_c").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not an image") })
     await expect(page.getByTestId("upload-error-list_c")).toBeVisible()
@@ -239,7 +241,7 @@ test.describe("employee onboarding", () => {
     // 6. W-4
     await open("w4")
     await expect.poll(type).toBe("w4")
-    await fill(page, "w4-ssn", "123-45-6789")
+    await fill(page, "w4-ssn", sampleSsn())
     await page.getByTestId("wizard-continue").click()
     await page.getByTestId("w4-filing-single_or_married_separately").check()
     await continueToReview(page)
@@ -252,13 +254,13 @@ test.describe("employee onboarding", () => {
     // 7. Direct deposit (the account number is encrypted and masked)
     await open("direct_deposit")
     await expect.poll(type).toBe("direct_deposit")
-    await fill(page, "dd-bank-name", "First Republic")
-    await fill(page, "dd-routing", "021000021")
-    await fill(page, "dd-account", "000123456789")
+    await fill(page, "dd-bank-name", "Example Bank")
+    await fill(page, "dd-routing", SAMPLE_ROUTING)
+    await fill(page, "dd-account", sampleAccount)
     await page.getByTestId("dd-account-type").click()
     await page.getByRole("option", { name: "Checking" }).click()
     await page.getByTestId("wizard-continue").click()
-    await expect(page.getByTestId("dd-summary-account")).not.toContainText("000123456789")
+    await expect(page.getByTestId("dd-summary-account")).not.toContainText(sampleAccount)
     await page.getByTestId("review-and-sign").click()
     await signInPopup(page)
     await expect(page.getByTestId("task-notice")).toBeVisible({ timeout: 30_000 })
@@ -267,8 +269,8 @@ test.describe("employee onboarding", () => {
       data_json: string
       encrypted_json: string
     }
-    expect(deposit.data_json).not.toContain("000123456789")
-    expect(deposit.encrypted_json).not.toContain("000123456789")
+    expect(deposit.data_json).not.toContain(sampleAccount)
+    expect(deposit.encrypted_json).not.toContain(sampleAccount)
 
     // 8. Benefits: pick a tier, defer 5%, confirm
     await open("benefits_decision")
@@ -361,7 +363,7 @@ test.describe("employee onboarding", () => {
     const kinds = await page.locator('[data-testid^="slot-"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")!.slice(5)))
     for (const kind of kinds) {
       await page.getByTestId(`replace-${kind}`).click()
-      await describeDocument(page, kind, { number: kind === "list_c" ? "123456789" : "R7730215" })
+      await describeDocument(page, kind, { number: kind === "list_c" ? sampleDigits : "R7730215" })
       await page.getByTestId(`file-${kind}`).setInputFiles({ name: `${kind}-new.png`, mimeType: "image/png", buffer: PNG })
       await expect(page.getByTestId(`upload-${kind}`)).toContainText(`${kind}-new.png`)
     }

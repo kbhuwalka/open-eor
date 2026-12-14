@@ -64,7 +64,7 @@ export type PayslipInput = {
   employee: {
     name: string
     /**
-     * Any form of the SSN (`123-45-6789`, digits, or an already masked `***-**-6789`). Only the
+     * Any form of the SSN (`NNN-NN-NNNN`, digits, or an already masked `***-**-6789`). Only the
      * last four digits are ever printed; the rest never reaches the PDF. Omit to print no SSN.
      */
     ssn?: string

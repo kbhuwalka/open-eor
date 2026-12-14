@@ -1,3 +1,4 @@
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import { describe, expect, it } from "vitest"
 
 import { expectDomainError } from "../../__tests__/expect-domain-error"
@@ -84,8 +85,8 @@ describe("payload validation", () => {
   it("keeps only the last four digits of the bank account outside the sensitive blob", () => {
     const payload = parse("direct_deposit", {
       accountHolderName: "Alex Sample",
-      routingNumber: "021000021",
-      accountNumber: "123456789012",
+      routingNumber: SAMPLE_ROUTING,
+      accountNumber: "9012".padStart(12, "0"),
       accountType: "checking",
     })
     const out = DEFAULT_HANDLERS.direct_deposit.complete({
@@ -96,9 +97,9 @@ describe("payload validation", () => {
       facts: {},
     })
     expect(out.result).toEqual({ last4: "9012" })
-    expect(JSON.stringify(out.effects)).toContain("123456789012")
+    expect(JSON.stringify(out.effects)).toContain("9012".padStart(12, "0"))
     const effect = out.effects![0]
-    if (effect.type === "store_form") expect(JSON.stringify(effect.data)).not.toContain("123456789012")
+    if (effect.type === "store_form") expect(JSON.stringify(effect.data)).not.toContain("9012".padStart(12, "0"))
   })
 
   it("requires an expiry date for authorized aliens on I-9 section 1", () => {

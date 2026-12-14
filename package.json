@@ -12,7 +12,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:precommit": "tsx scripts/test-precommit.ts",
-    "prepare": "husky",
+    "prepare": "node scripts/setup-w4.mjs && husky",
     "db:seed": "FORCE_SEED=1 tsx src/db/seed-cli.ts",
     "db:push": "drizzle-kit push"
   },

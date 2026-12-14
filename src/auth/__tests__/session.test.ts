@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -21,7 +22,7 @@ import {
   type SessionUser,
 } from "../session"
 
-const PASSWORD = "test-session-secret-at-least-32-characters"
+const PASSWORD = randomBytes(32).toString("hex")
 
 function memoryCookies(initial: Record<string, string> = {}): CookieStore {
   const jar = new Map(Object.entries(initial))

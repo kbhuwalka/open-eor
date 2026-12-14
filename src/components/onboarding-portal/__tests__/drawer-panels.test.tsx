@@ -1,3 +1,4 @@
+import { sampleSsn } from "@/domain/forms/sample-identifiers"
 import type { ReactNode } from "react"
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -258,7 +259,7 @@ describe("FilingPanel", () => {
 })
 
 const DETAILS: Record<"list_a" | "list_b" | "list_c", NonNullable<ReviewedDocumentView["details"]>> = {
-  list_a: { title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "583920174", expiresOn: "2031-05-15" },
+  list_a: { title: "U.S. Passport", issuingAuthority: "U.S. Department of State", number: "DEMO0174", expiresOn: "2031-05-15" },
   list_b: { title: "Driver's license", issuingAuthority: "Texas DPS", number: "D4471920", expiresOn: "2026-10-01" },
   list_c: { title: "Social Security Account Number card (unrestricted)", issuingAuthority: "Social Security Administration", number: "***-**-6789", expiresOn: null },
 }
@@ -315,7 +316,7 @@ describe("I9Panel", () => {
     expect(card).toHaveTextContent("U.S. Passport")
     expect(card).toHaveTextContent("List A")
     expect(card).toHaveTextContent("U.S. Department of State")
-    expect(card).toHaveTextContent("583920174")
+    expect(card).toHaveTextContent("DEMO0174")
     expect(card).toHaveTextContent(/May 15, 2031/)
     expect(within(card).queryByRole("textbox")).not.toBeInTheDocument()
     const details = screen.getByTestId("employee-details")
@@ -349,7 +350,7 @@ describe("I9Panel", () => {
     expect(card.getByRole("img", { name: "Social Security number ending in 6789" })).toBeInTheDocument()
     expect(within(screen.getByTestId("document-details-list_b")).getByTestId("document-number")).toHaveTextContent("D4471920")
     expect(within(screen.getByTestId("document-details-list_b")).queryByRole("img")).not.toBeInTheDocument()
-    expect(document.body).not.toHaveTextContent("123-45-6789")
+    expect(document.body).not.toHaveTextContent(sampleSsn())
     expect(screen.getByRole("button", { name: "Verify & sign" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send back" })).toBeInTheDocument()
   })

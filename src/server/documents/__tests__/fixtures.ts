@@ -1,3 +1,5 @@
+import { sampleAccount, sampleDigits, samplePhone, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import type { DirectDepositData, I9Section1Data, I9Section2Data, W4Data } from "@/domain/forms"
 
 import type { EmploymentAgreementInput } from "../index"
@@ -9,7 +11,7 @@ export const w4: W4Data = {
   firstName: "Maria",
   middleInitial: "L",
   lastName: "Santos-Rivera",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   address: "4821 Maple Grove Lane",
   city: "Austin",
   state: "TX",
@@ -35,12 +37,12 @@ export const section1: I9Section1Data = {
   state: "TX",
   zip: "78704",
   dateOfBirth: "1991-03-14",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   email: "maria@example.com",
-  phone: "5125550142",
+  phone: samplePhone(42, "512").digits,
   attestation: {
     status: "lawful_permanent_resident",
-    uscisNumber: "123456789",
+    uscisNumber: sampleDigits,
     i94Number: "",
     foreignPassportNumber: "",
     foreignPassportCountry: "",
@@ -66,8 +68,8 @@ export const section2: I9Section2Data = {
 export const deposit: DirectDepositData = {
   accountHolderName: "Maria L Santos-Rivera",
   bankName: "Chase",
-  routingNumber: "021000021",
-  accountNumber: "000123456789",
+  routingNumber: SAMPLE_ROUTING,
+  accountNumber: sampleAccount,
   accountType: "checking",
   allocation: "fixed_amount",
   fixedAmountCents: 50_000,

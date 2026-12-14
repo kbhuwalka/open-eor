@@ -291,7 +291,7 @@ export function I9Section1Wizard({
                   onChange={(v) => set("uscisNumber", v)}
                   error={errors["attestation.uscisNumber"]}
                   maxLength={10}
-                  placeholder="A123456789"
+                  placeholder="ANNNNNNNNN"
                   data-testid="i9-uscis-number"
                 />
               </StepSection>
@@ -311,7 +311,7 @@ export function I9Section1Wizard({
                     description="Leave blank if it has no expiration date."
                     data-testid="i9-work-auth-expires"
                   />
-                  <TextField label="USCIS A-Number" value={form.uscisNumber} onChange={(v) => set("uscisNumber", v)} error={errors["attestation.uscisNumber"]} maxLength={10} placeholder="A123456789" data-testid="i9-uscis-number" />
+                  <TextField label="USCIS A-Number" value={form.uscisNumber} onChange={(v) => set("uscisNumber", v)} error={errors["attestation.uscisNumber"]} maxLength={10} placeholder="ANNNNNNNNN" data-testid="i9-uscis-number" />
                   <TextField label="Form I-94 admission number" value={form.i94Number} onChange={(v) => set("i94Number", v)} error={errors["attestation.i94Number"]} maxLength={11} data-testid="i9-i94" />
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <TextField label="Foreign passport number" value={form.foreignPassportNumber} onChange={(v) => set("foreignPassportNumber", v)} error={errors["attestation.foreignPassportNumber"]} data-testid="i9-passport-number" />

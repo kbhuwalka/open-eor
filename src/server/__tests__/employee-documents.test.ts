@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { sampleAccount, sampleSsn } from "@/domain/forms/sample-identifiers"
+import { SAMPLE_ROUTING } from "@/domain/forms/sample-bank"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -50,7 +52,7 @@ const W4: W4Data = {
   firstName: "Casey",
   middleInitial: "",
   lastName: "Nguyen",
-  ssn: "123-45-6789",
+  ssn: sampleSsn(),
   address: "12 Pine St",
   city: "Oakland",
   state: "CA",
@@ -68,8 +70,8 @@ const W4: W4Data = {
 const DEPOSIT: DirectDepositData = {
   bankName: "First Bank",
   accountHolderName: NAME,
-  routingNumber: "021000021",
-  accountNumber: "000123456789",
+  routingNumber: SAMPLE_ROUTING,
+  accountNumber: sampleAccount,
   accountType: "checking",
   allocation: "entire_net_pay",
   fixedAmountCents: 0,

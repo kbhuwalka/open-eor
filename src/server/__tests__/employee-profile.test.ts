@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { samplePhone } from "@/domain/forms/sample-identifiers"
 import { and, desc, eq } from "drizzle-orm"
 import { describe, expect, it } from "vitest"
 
@@ -44,7 +45,7 @@ function activeEmployee(db: AppDatabase, input: { email: string; firstName: stri
 describe("the employee profile on Home", () => {
   it("reads the job, personal, pay and benefits facts of the signed-in employee from real records", () => {
     const db = openDb()
-    const ctx = activeEmployee(db, { email: "ada@worker.example", firstName: "Ada", lastName: "Lovelace", phone: "415-555-0001", pct: 3 })
+    const ctx = activeEmployee(db, { email: "ada@worker.example", firstName: "Ada", lastName: "Lovelace", phone: samplePhone(1).dashed, pct: 3 })
     const profile = loadEmployeeProfile(db, ctx.workerUserId, ctx.clock.now)!
 
     expect(profile.status).toBe("active")
@@ -62,8 +63,8 @@ describe("the employee profile on Home", () => {
     expect(profile.personal).toMatchObject({
       preferredName: "Ada Lovelace",
       email: "ada@worker.example",
-      phone: "415-555-0001",
-      emergencyContact: "Ada's sister (Sister), 415-555-0001",
+      phone: samplePhone(1).dashed,
+      emergencyContact: `Ada's sister (Sister), ${samplePhone(1).dashed}`,
     })
     expect(profile.personal.legalName).toEqual(expect.any(String))
     expect(profile.personal.address).toMatchObject({ street: expect.any(String), city: expect.any(String), state: expect.stringMatching(/^[A-Z]{2}$/), zip: expect.stringMatching(/^\d{5}/) })
@@ -74,7 +75,7 @@ describe("the employee profile on Home", () => {
 
   it("never carries the SSN, the date of birth or a full account number", () => {
     const db = openDb()
-    const ctx = activeEmployee(db, { email: "grace@worker.example", firstName: "Grace", lastName: "Hopper", phone: "415-555-0002", pct: 4 })
+    const ctx = activeEmployee(db, { email: "grace@worker.example", firstName: "Grace", lastName: "Hopper", phone: samplePhone(2).dashed, pct: 4 })
     const sensitive = decryptFields(ctx.row.encryptedJson!)
     const serialized = JSON.stringify(loadEmployeeProfile(db, ctx.workerUserId, ctx.clock.now))
     const ssn = String(sensitive.ssn)
@@ -86,16 +87,16 @@ describe("the employee profile on Home", () => {
 
   it("never returns another employee's data, whoever asks", () => {
     const db = openDb()
-    const ada = activeEmployee(db, { email: "ada@worker.example", firstName: "Ada", lastName: "Lovelace", phone: "415-555-0001", pct: 3 })
-    const grace = activeEmployee(db, { email: "grace@worker.example", firstName: "Grace", lastName: "Hopper", phone: "415-555-0002", pct: 8 })
+    const ada = activeEmployee(db, { email: "ada@worker.example", firstName: "Ada", lastName: "Lovelace", phone: samplePhone(1).dashed, pct: 3 })
+    const grace = activeEmployee(db, { email: "grace@worker.example", firstName: "Grace", lastName: "Hopper", phone: samplePhone(2).dashed, pct: 8 })
 
     const forAda = JSON.stringify(loadEmployeeProfile(db, ada.workerUserId, ada.clock.now))
     const forGrace = JSON.stringify(loadEmployeeProfile(db, grace.workerUserId, grace.clock.now))
-    for (const mine of ["ada@worker.example", "Ada Lovelace", "415-555-0001"]) {
+    for (const mine of ["ada@worker.example", "Ada Lovelace", samplePhone(1).dashed]) {
       expect(forAda).toContain(mine)
       expect(forGrace).not.toContain(mine)
     }
-    for (const theirs of ["grace@worker.example", "Grace Hopper", "415-555-0002"]) {
+    for (const theirs of ["grace@worker.example", "Grace Hopper", samplePhone(2).dashed]) {
       expect(forGrace).toContain(theirs)
       expect(forAda).not.toContain(theirs)
     }

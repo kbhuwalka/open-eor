@@ -8,10 +8,10 @@ import { connection } from "next/server"
 import { eq } from "drizzle-orm"
 
 import { getDb, users, type AppDatabase, type UserRole } from "@/db"
+import { localKey } from "@/server/local-key"
 
 export const SESSION_COOKIE_NAME = "eor_session"
 
-const DEV_SESSION_SECRET = "eor-demo-session-secret-not-for-production-32b"
 
 export type SessionData = {
   userId?: string
@@ -36,7 +36,7 @@ export const ROLE_HOME: Record<UserRole, string> = {
 export function getSessionPassword(
   env: Record<string, string | undefined> = process.env
 ): string {
-  const password = env.SESSION_SECRET ?? DEV_SESSION_SECRET
+  const password = env.SESSION_SECRET ?? localKey("session")
   if (password.length < 32) {
     throw new Error("SESSION_SECRET must be at least 32 characters")
   }
