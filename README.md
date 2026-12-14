@@ -86,4 +86,4 @@ Engineers own one Issue end-to-end. After each push they subscribe for Cursor Au
 
 ### Local demo keys
 
-Set `SESSION_SECRET` and `NORTHWIND_DATA_KEY` to separate random values of at least 32 characters in deployments. Local runs generate missing defaults under `.local-keys/`. Keep that directory private and preserve the data key with your database. When upgrading a demo that used the former shared default, supply the old data key through `NORTHWIND_DATA_KEY` to access existing encrypted records. A new demo can start with a fresh database.
+Set `SESSION_SECRET` and `NORTHWIND_DATA_KEY` to separate random values of at least 32 characters in deployments. Local runs generate missing defaults under `.local-keys/`. Limit directory access to your user account. Keep a secure backup of the data key for your database. When upgrading a demo that used the former shared default, supply the old data key through `NORTHWIND_DATA_KEY` to access existing encrypted records. A new demo can start with a fresh database.

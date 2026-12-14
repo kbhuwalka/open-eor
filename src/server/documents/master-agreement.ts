@@ -105,20 +105,20 @@ function sections(): Section[] {
       paragraphs: [
         "**Term.** This Agreement starts on the date above and continues until ended under this section. Ending the Agreement does not end an employment relationship by itself: each worker's employment ends as provided in the worker's employment agreement.",
         "**Ending an order.** The Client may cancel an order before the worker starts and may end a worker's assignment at any time through the portal. Northwind will end the employment on the date the law and the worker's agreement allow and will invoice the Client for wages, taxes and benefits through that date.",
-        "**Ending the Agreement.** Either party may end this Agreement on thirty days' written notice. Either party may end it immediately if the other materially breaches it and does not fix the breach within ten days of written notice, or becomes insolvent. Fees owed for work done before the end date, and Sections on nondisclosure, liability and general terms, survive.",
+        "**Ending the Agreement.** Either party may end this Agreement on thirty days' written notice. Either party may end it immediately if the other materially breaches it and does not fix the breach within ten days of written notice, or becomes insolvent. Fees owed for work done before the end date, and Sections on business information and data protection, liability and general terms, survive.",
       ],
     },
     {
-      title: "Nondisclosure and Data Protection",
+      title: "Business Information and Data Protection",
       paragraphs: [
-        "**Non-public information.** Each party will keep the other's non-public business information private, use it only to perform this Agreement and disclose it only to people who need it and are bound to protect it, unless the law requires disclosure.",
+        "**Business information.** When the other party provides business information unavailable to the general public, each party will safeguard it and use it only to perform this Agreement. Each party may share it only with people who need it for that purpose and are bound to safeguard it, unless disclosure is required by law.",
         "**Personal data.** Northwind collects workers' personal data, including tax identifiers and bank details, only to run employment and payroll. It protects that data with administrative, technical and physical safeguards and encrypts sensitive values at rest. The Client will use workers' personal data it receives only for legitimate employment purposes.",
       ],
     },
     {
       title: "Liability and Indemnity",
       paragraphs: [
-        "**Limit.** Except for the Client's obligation to pay fees and wages, a party's indemnity obligations, breach of nondisclosure obligations and wilful misconduct, neither party is liable for indirect, special or consequential damages, and each party's total liability under this Agreement in any twelve months is limited to the fees paid or payable in that period.",
+        "**Limit.** Except for the Client's obligation to pay fees and wages, a party's indemnity obligations, breach of limits on sharing business information and wilful misconduct, neither party is liable for indirect, special or consequential damages, and each party's total liability under this Agreement in any twelve months is limited to the fees paid or payable in that period.",
         "**Indemnity.** The Client will defend and indemnify Northwind against third-party claims arising from the Client's instructions to a worker, the Client's workplace or the Client's breach of this Agreement. Northwind will defend and indemnify the Client against third-party claims arising from Northwind's failure to pay wages and payroll taxes that the Client funded or from Northwind's breach of this Agreement.",
       ],
     },

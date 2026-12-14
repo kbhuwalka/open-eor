@@ -134,7 +134,7 @@ export async function buildDirectDepositAuthorization(
   addPlaceholderField(doc, page, `${DIRECT_DEPOSIT_SIGNATURE_KEY}_date`, dateRect)
 
   page.drawText("Northwind use only: verified against pre-note or bank letter  ____    Initials  ______", { x: LEFT, y: 64, size: 8, font: sans, color: GRAY })
-  page.drawText("Account and routing numbers on this form are private payroll information.", { x: LEFT, y: 50, size: 8, font: sans, color: GRAY })
+  page.drawText("Store this form securely to safeguard account and routing numbers.", { x: LEFT, y: 50, size: 8, font: sans, color: GRAY })
 
   const pdf = await saveDeterministic(doc, now)
   const fields = await describeSignatureFields(pdf, DIRECT_DEPOSIT_SIGNATURE_KEY, { signerRole: "Employee", label: "Employee signature" })

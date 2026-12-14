@@ -15,7 +15,7 @@ export const STATE_CLAUSES: Readonly<Record<string, readonly StateClause[]>> = {
   CA: [
     {
       title: "Inventions excluded by California Labor Code section 2870",
-      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's, the Client's or their equipment, supplies, facilities or trade secret information, except for an invention that relates at the time of conception or reduction to practice to the Company's or the Client's business, or to their actual or demonstrably anticipated research or development, or that results from any work performed by Employee for them.",
+      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities or information as defined in California Civil Code section 3426.1(d), except for an invention that relates at the time of conception or reduction to practice to the Company's or the Client's business, or to their actual or demonstrably anticipated research or development, or that results from any work performed by Employee for them.",
     },
     {
       title: "Wages, final pay and expense reimbursement",
@@ -35,7 +35,7 @@ export const STATE_CLAUSES: Readonly<Record<string, readonly StateClause[]>> = {
   WA: [
     {
       title: "Inventions excluded by RCW 49.44.140",
-      text: "Section 8 of this Agreement does not apply to an invention for which no equipment, supplies, facilities or trade secret information of the Company or the Client was used and that was developed entirely on Employee's own time, unless the invention relates directly to the business of the Company or the Client, or to their actual or demonstrably anticipated research or development, or results from work performed by Employee for them, as provided in RCW 49.44.140.",
+      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities or information as defined in RCW 19.108.010(4), unless the invention relates directly to the business of the Company or the Client, or to their actual or demonstrably anticipated research or development, or results from work performed by Employee for them, as provided in RCW 49.44.140.",
     },
     {
       title: "Paid sick leave",
@@ -45,7 +45,7 @@ export const STATE_CLAUSES: Readonly<Record<string, readonly StateClause[]>> = {
   IL: [
     {
       title: "Inventions excluded by the Illinois Employee Patent Act",
-      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities, trade secrets or information subject to a duty of nondisclosure, except for an invention that relates to their business or actual or demonstrably anticipated research or development, or that results from work performed by Employee for them (765 ILCS 1060/2).",
+      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities, information defined in 765 ILCS 1065/2(d) or other information Employee has a duty to keep private, except for an invention that relates to their business or actual or demonstrably anticipated research or development, or that results from work performed by Employee for them (765 ILCS 1060/2).",
     },
     {
       title: "Paid leave",
@@ -73,7 +73,7 @@ export const STATE_CLAUSES: Readonly<Record<string, readonly StateClause[]>> = {
   NJ: [
     {
       title: "Earned sick leave and inventions",
-      text: "Employee accrues earned sick leave under the New Jersey Earned Sick Leave Law (N.J.S.A. 34:11D-1 et seq.). Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities or trade secret information, unless it relates to their business or research, or results from work performed by Employee for them (N.J.S.A. 34:1B-265).",
+      text: "Employee accrues earned sick leave under the New Jersey Earned Sick Leave Law (N.J.S.A. 34:11D-1 et seq.). Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities or information as defined in N.J.S.A. 56:15-2, unless it relates to their business or research, or results from work performed by Employee for them (N.J.S.A. 34:1B-265).",
     },
   ],
   MN: [
@@ -85,7 +85,7 @@ export const STATE_CLAUSES: Readonly<Record<string, readonly StateClause[]>> = {
   NC: [
     {
       title: "Inventions excluded by N.C.G.S. 66-57.1",
-      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities or trade secret information, except an invention that relates to their business or research or results from work performed by Employee for them (N.C.G.S. 66-57.1 and 66-57.2).",
+      text: "Section 8 of this Agreement does not apply to an invention that Employee developed entirely on Employee's own time without using the Company's or the Client's equipment, supplies, facilities or information as defined in N.C.G.S. 66-152(3), except an invention that relates to their business or research or results from work performed by Employee for them (N.C.G.S. 66-57.1 and 66-57.2).",
     },
   ],
   DC: [
